@@ -14,4 +14,18 @@ Test 9) Flat Line Test (Strongly Recommended)
 
 Tests 1-3 are generally done on-board the glider, and data failing any of those tests will not even make it to this point in the processing. This toolbox focuses on tests 4-9. QARTOD suggests five more additional tests that are higher-level and more advanced, making them far more difficult to implement in real-time. Those tests are not yet being used.
 
+QARTOD defines 5 possible flag options:  
+1: Pass  
+2: Not Evaluated  
+3: Suspect Quality  
+4: Fail  
+9: Missing/No Data
+
+**Using DbdGroup Data**
+
+For all tests except the monotonic pressure test, the data to be tested will need to be pulled out of a dbdgroup before being used as input to the test function. This can be done using the toArray function from the SPT toolbox. toArray will output an NxV matrix, where N is the number of data points and V is the number of variables desired, plus 2. The first column will always be timestamp, the second will be depth, and 3-N will be the variables you input, in the order you list them.
+
+
+
+
 More coming soon.
