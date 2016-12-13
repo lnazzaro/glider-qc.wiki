@@ -1,0 +1,5 @@
+**Overview**  
+
+The glider QC MATLAB toolbox includes functions to define quality control flags for six tests defined by the [QARTOD](https://ioos.noaa.gov/project/qartod/) (Quality Assurance of Real Time Oceanographic Data) [glider document](https://ioos.noaa.gov/wp-content/uploads/2015/10/Manual-for-QC-of-Glider-Data_05_09_16.pdf).
+
+All tests, except for the monotonic pressure test, use inputs of 1-D arrays of data. The monotonic pressure test, the functions to read in defined sensor limits, and the functions to summarize and visualize data and corresponding flags, all use glider data as either a single dbd instance or a dbd group. The SPT (Slocum Power Tools) toolbox to create and work with those formats can be found [here](https://github.com/kerfoot/spt). This format can be used as an additional input for some of the other QC tests as well.
