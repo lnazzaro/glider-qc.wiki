@@ -43,7 +43,7 @@ Information on the thresholds (which can be output from each test function) can 
 
 **Test 4: Gross Range Test (Required)**
 
-This test flags any measurements that are outside the manufacturer-defined specifications for that sensor. This test should not flag any data with a 2 (not evaluated), but all other flags are possible. The test may be set to fail (4) if a data point is outside of the manufacturer's specifications on what the sensor can actually measure, or be flagged as suspect (3) if a data point is outside the calibration limits.
+This test flags any measurements that are outside the manufacturer-defined specifications for that sensor. This test should not flag any data with a 2 (not evaluated), but all other flags are possible. The test may be set to fail (4) if a data point is outside of the manufacturer's specifications on what the sensor can actually measure, or be flagged as suspect (3) if a data point is outside the calibration limits. Some groups refer to this as a global range test.
 
 **Test 5: Pressure Test (Required)**
 
@@ -51,11 +51,19 @@ This test identifies profiles (as defined by the SPT toolbox, making this is the
 
 **Test 6: Climatology Test (Strongly Recommended)**
 
+This tests flags data points outside a given range that is reasonable for the glider's location and time of year. Because there is high environmental variability regionally, seasonally, and interannually, no fail flag (4) is defined for this test, and no data point should be flagged as not evaluated (2). Depth-varying thresholds are not currently enabled, but are intended to be added in future versions. Some groups refer to this as a local range test.
+
 **Test 7: Spike Test (Strongly Recommended)**
+
+This test flags any data spikes over time, where a spike is defined as a deviation greater than some threshold compared to the previous point and the next point in time. As long as a threshold is defined for both quality levels, both fail flags (4) and suspect flags (3) are valid for this test. Because this test requires data point both immediately previous and immediately following the data point being tested, a data point can be flagged as not evaluated (2) if it is either the first or last measurement in the time-series, or if it is on either end of a long time gap.
 
 **Test 8: Rate of Change Test (Strongly Recommended)**
 
+This test flags any data points that change too quickly in time compared to either the previous or the following data point. Because some regions can have very strong thermoclines where the rate of change in the data can be very high as the glider passes through, no fail flag (4) is defined for this test. Some groups refer to this as a gradient test.
+
 **Test 9: Flat Line Test (Strongly Recommended)**
+
+This test flags data that has not changed over a certain amount of time (or successive data points). The first few data points in a time series will be flagged as not evaluated (2). To be flagged, successive data points can either be exactly the same or within a certain range such as either the resolution or the accuracy of the sensor (if available). Some groups refer to this as a stuck sensor test.
 
 
 More coming soon.
