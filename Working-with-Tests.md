@@ -58,9 +58,9 @@ Information on the thresholds (which can be output from each test function) can 
 
 .......Description.......
 
-* 'file': name of excel file containing gross range thresholds (if using this option, varname and varunits must also be provided, if minsuspect, maxsuspect, minfail, and/or maxfail are also input, they will override thresholds read in from the file); see [gross_range_sensor_limits_*.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files)  
+* 'file': name of excel file containing gross range thresholds (if using this option, varname and varunits must also be provided); see [gross_range_sensor_limits_*.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files)  
 * 'varname': string with name of variable as shown in either the dbd group or the excel thresholds file  
-* 'varunits': string indicating the sensor units used in var
+* 'varunits': string indicating the sensor units used in var (dgroup.sensorUnits.(varname))
 
 .......Description.......
 
@@ -149,7 +149,7 @@ _Options:_
 * 'fail_count': integer indicating how many data points in a row need to be within zero_range to be flagged as a fail (default: 5)  
 * 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
 * 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)  
-* 'file': name of excel file containing gross range thresholds (if using this option, varname and varunits must also be provided, if minsuspect, maxsuspect, minfail, and/or maxfail are also input, they will override thresholds read in from the file); see [gross_range_sensor_limits_*.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files)  
+* 'file': name of excel file containing gross range thresholds (if using this option, varname and varunits must also be provided); see [gross_range_sensor_limits_*.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files)  
 * 'varname': string with name of variable as shown in either the dbd group or the excel thresholds file  
 * 'varunits': string indicating the sensor units used in var  
 * 'spectype': string indicating type of manufacturer spec to use in place of 'zero_range' (accuracy or resolution; default: resolution)
