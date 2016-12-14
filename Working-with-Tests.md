@@ -46,23 +46,23 @@ Information on the thresholds (which can be output from each test function) can 
 * 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
 * 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)  
 
-.......Description.......
+By default, each test creates a flag for each data point without consideration of whether flags have already been reported. Adding this into a dbdgroup would overwrite any previously existing flag values. To preserve any existing flags, an array of the existing flag values can be provided as additional input to the function and only data points with certain flag values will be overwritten (by default, 1 (pass), 3 (suspect), and 4 (fail) are preserved, and only 2 (not evaluated) and 9 (missing value) are overwritten).
 
 * 'exclude_nans': logical indicating whether to exclude nan data points from QC process (default: true)  
 
-.......Description.......
+Glider data often includes many missing values, which can create issues for tests like the pressure test, spike test, rate of change test, and flat line test, all of which depend on comparisons to neighboring points. For these tests to run properly, NaN data points should be excluded during the processing so the test runs on a continuous time-series of data.
 
 * 'time': vector the same size as var including corresponding time values (matlab time, or any day increments)  
 * 'time_gap': maximum amount of time (seconds) between data points to count them as neighboring points (default: 300 = 5 min; ignored if no time input)  
-* 'threshold_rate': rate of change units for the threshold (default: persecond, or pertimestep if no time input) options: persecond, pertimestep, perminute, perhour  
+* 'threshold_rate': rate of change units for the threshold (default: 'persecond', or 'pertimestep' if no time input) options: 'persecond', 'pertimestep', 'perminute', 'perhour'  
 
-.......Description.......
+The spike test and rate of change test can depend on thresholds based on the change between data points, or thresholds based on change per time between data points. To use the second option, time (same size as the data input variable; each increment of 1 should be a day) must be provided as an additional argument. If time is provided, it is assumed that the threshold is change per second, but this can be changed using the 'threshold_rate' option. To only count two points as "neighboring" if they are recorded within a certain amount of time, provide 'time_gap' as an additional argument (in seconds).
 
-* 'file': name of excel file containing gross range thresholds (if using this option, varname and varunits must also be provided); see [gross_range_sensor_limits_*.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files)  
+* 'file': name of excel file containing gross range thresholds (if using this option, varname and varunits must also be provided);   
 * 'varname': string with name of variable as shown in either the dbd group or the excel thresholds file  
 * 'varunits': string indicating the sensor units used in var (dgroup.sensorUnits.(varname))
 
-.......Description.......
+The gross range test and flat line test functions have the ability to read in thresholds from an excel file containing manufacturer specifications (see [gross_range_sensor_limits_*.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files)) rather than manually inputting each threshold value, as long as the file name, variable name, and variable units are provided as arguments to the function. These thresholds can also be [read in outside the function](https://github.com/lnazzaro/glider-qc/wiki/Reading-in-Existing-Thresholds) using getManufacturerQCLimits.m.
 
 **Test 4: Gross Range Test (Required)**
 
