@@ -27,6 +27,7 @@ For all tests except the monotonic pressure test, the data to be tested will nee
 
 For example, to create a 1-D array of temperature data (drv_sea_water_temperature) from the entire deployment so far to be used as test input:  
 `data=toArray(dgroup,'sensors','drv_sea_water_temperature');  
+
 temperature_data=data(:,3);`  
 
 or to create a 1-D array of temperature data from only segment 25 of the deployment:  
