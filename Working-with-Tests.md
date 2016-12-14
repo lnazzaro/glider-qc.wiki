@@ -39,9 +39,15 @@ The function for each test will output a flag variable the same size as the inpu
 or if you run the same test on only segment 25 and want to add the flag:  
 `addSensor(dgroup.dbds(25),'drv_sea_water_temperature_climatological_flag',flag_output);`
 
+Information on the thresholds (which can be output from each test function) can be stored in the "scratch" section of the dbd or dbdgroup variable.
+
 **Test 4: Gross Range Test (Required)**
 
+This test flags any measurements that are outside the manufacturer-defined specifications for that sensor. This test should not flag any data with a 2 (not evaluated), but all other flags are possible. The test may be set to fail (4) if a data point is outside of the manufacturer's specifications on what the sensor can actually measure, or be flagged as suspect (3) if a data point is outside the calibration limits.
+
 **Test 5: Pressure Test (Required)**
+
+This test identifies profiles (as defined by the SPT toolbox, making this is the only test that requires dbd input rather than a 1-D array) with pressure values that do not either continuously increase or continuously decrease. Because can often move slightly opposite the overall profile direction due to turbulence, etc., no fail flag (4) is defined for this test. It is possible to get a not evaluated flag (2), for example where the glider is hovering at the surface and no profile is actually defined. The way this code is currently implemented, the test will flag a data point as suspect (3) if it goes the opposite direction from the overall profile compared to the previous data point, or it will flag the entire profile as suspect if less than 80% of the data points are moving in the same vertical direction.
 
 **Test 6: Climatology Test (Strongly Recommended)**
 
