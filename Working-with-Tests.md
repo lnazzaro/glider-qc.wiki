@@ -41,29 +41,117 @@ or if you run the same test on only segment 25 and want to add the flag:
 
 Information on the thresholds (which can be output from each test function) can be stored in the "scratch" section of the dbd or dbdgroup variable.
 
+**Options Common to Multiple Tests**
+
+* 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
+* 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)  
+
+.......Description.......
+
+* 'exclude_nans': logical indicating whether to exclude nan data points from QC process (default: true)  
+
+.......Description.......
+
+* 'time': vector the same size as var including corresponding time values (matlab time, or any day increments)  
+* 'time_gap': maximum amount of time (seconds) between data points to count them as neighboring points (default: 300 = 5 min; ignored if no time input)  
+* 'threshold_rate': rate of change units for the threshold (default: persecond, or pertimestep if no time input) options: persecond, pertimestep, perminute, perhour  
+
+.......Description.......
+
+* 'file': name of excel file containing gross range thresholds (if using this option, varname and varunits must also be provided, if minsuspect, maxsuspect, minfail, and/or maxfail are also input, they will override thresholds read in from the file); see [gross_range_sensor_limits_*.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files)  
+* 'varname': string with name of variable as shown in either the dbd group or the excel thresholds file  
+* 'varunits': string indicating the sensor units used in var
+
+.......Description.......
+
 **Test 4: Gross Range Test (Required)**
 
 This test flags any measurements that are outside the manufacturer-defined specifications for that sensor. This test should not flag any data with a 2 (not evaluated), but all other flags are possible. The test may be set to fail (4) if a data point is outside of the manufacturer's specifications on what the sensor can actually measure, or be flagged as suspect (3) if a data point is outside the calibration limits. Some groups refer to this as a global range test.
+
+[data_flag,thresholds]=gross_range_test(data[,]);
+
+_Options:_  
+* 'minsuspect': single-element minimum threshold, anything below is flagged suspect  
+* 'maxsuspect': single-element max threshold, anything above is flagged suspect  
+* 'minfail': single-element min threshold, anything below is flagged fail  
+* 'maxfail': single-element max threshold, anything above is flagged fail  
+* 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
+* 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)  
+* 'file': name of excel file containing gross range thresholds (if using this option, varname and varunits must also be provided, if minsuspect, maxsuspect, minfail, and/or maxfail are also input, they will override thresholds read in from the file); see [gross_range_sensor_limits_*.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files)  
+* 'varname': string with name of variable as shown in either the dbd group or the excel thresholds file  
+* 'varunits': string indicating the sensor units used in var
 
 **Test 5: Pressure Test (Required)**
 
 This test identifies profiles (as defined by the SPT toolbox, making this is the only test that requires dbd input rather than a 1-D array) with pressure values that do not either continuously increase or continuously decrease. Because can often move slightly opposite the overall profile direction due to turbulence, etc., no fail flag (4) is defined for this test. It is possible to get a not evaluated flag (2), for example where the glider is hovering at the surface and no profile is actually defined. The way this code is currently implemented, the test will flag a data point as suspect (3) if it goes the opposite direction from the overall profile compared to the previous data point, or it will flag the entire profile as suspect if less than 80% of the data points are moving in the same vertical direction.
 
+[data_flag,thresholds]=monotonic_pressure_test(dbd[,]);
+
+_Options:_  
+* 'threshold': single-element data range indicating how much of a change in pressure in the opposite direction of the profile is needed to count as a change in direction (default: anything >0)  
+* 'exclude_nans': logical indicating whether to exclude nan data points from QC process (default: true)  
+* 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
+* 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)
+
 **Test 6: Climatology Test (Strongly Recommended)**
 
 This tests flags data points outside a given range that is reasonable for the glider's location and time of year. Because there is high environmental variability regionally, seasonally, and interannually, no fail flag (4) is defined for this test, and no data point should be flagged as not evaluated (2). Depth-varying thresholds are not currently enabled, but are intended to be added in future versions. Some groups refer to this as a local range test.
+
+[data_flag,thresholds]=climatological_test(data[,]);
+
+_Options:_  
+* 'minsuspect': single-element minimum threshold, anything below is flagged suspect  
+* 'maxsuspect': single-element max threshold, anything above is flagged suspect  
+* 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
+* 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)
 
 **Test 7: Spike Test (Strongly Recommended)**
 
 This test flags any data spikes over time, where a spike is defined as a deviation greater than some threshold compared to the previous point and the next point in time. As long as a threshold is defined for both quality levels, both fail flags (4) and suspect flags (3) are valid for this test. Because this test requires data point both immediately previous and immediately following the data point being tested, a data point can be flagged as not evaluated (2) if it is either the first or last measurement in the time-series, or if it is on either end of a long time gap.
 
+[data_flag,thresholds]=spike_test(data[,]);
+
+_Options:_  
+* 'spike_suspect': single-element maximum rate of change threshold above which is flagged a suspect spike  
+* 'spike_fail': single-element maximum rate of change threshold above which is a spike flagged as failing  
+* 'exclude_nans': logical indicating whether to exclude nan data points from QC process (default: true)  
+* 'time': vector the same size as var including corresponding time values (matlab time, or any day increments)  
+* 'time_gap': maximum amount of time (seconds) between data points to count them as neighboring points (default: 300 = 5 min; ignored if no time input)  
+* 'threshold_rate': rate of change units for the threshold (default: persecond, or pertimestep if no time input) options: persecond, pertimestep, perminute, perhour
+* 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
+* 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)
+
 **Test 8: Rate of Change Test (Strongly Recommended)**
 
 This test flags any data points that change too quickly in time compared to either the previous or the following data point. Because some regions can have very strong thermoclines where the rate of change in the data can be very high as the glider passes through, no fail flag (4) is defined for this test. Some groups refer to this as a gradient test.
+
+[data_flag,thresholds]=rate_of_change_test(data[,]);
+
+_Options:_  
+* 'rate_suspect': single-element maximum rate of change threshold above which is flagged  
+* 'exclude_nans': logical indicating whether to exclude nan data points from QC process (default: true)  
+* 'time': vector the same size as var including corresponding time values (matlab time, or any day increments)  
+* 'time_gap': maximum amount of time (seconds) between data points to count them as neighboring points (default: 300 = 5 min; ignored if no time input)  
+* 'threshold_rate': rate of change units for the threshold (default: persecond, or pertimestep if no time input) options: persecond, pertimestep, perminute, perhour
+* 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
+* 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)
 
 **Test 9: Flat Line Test (Strongly Recommended)**
 
 This test flags data that has not changed over a certain amount of time (or successive data points). The first few data points in a time series will be flagged as not evaluated (2). To be flagged, successive data points can either be exactly the same or within a certain range such as either the resolution or the accuracy of the sensor (if available). Some groups refer to this as a stuck sensor test.
 
+[data_flag,thresholds]=flat_line_test(data[,]);
+
+_Options:_  
+* 'zero_range': single-element data range to count as "no change in data" (default: eps)  
+* 'exclude_nans': logical indicating whether to exclude nan data points from QC process (default: true)  
+* 'suspect_count': integer indicating how many data points in a row need to be within zero_range to be flagged as suspect (default: 3)  
+* 'fail_count': integer indicating how many data points in a row need to be within zero_range to be flagged as a fail (default: 5)  
+* 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
+* 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)  
+* 'file': name of excel file containing gross range thresholds (if using this option, varname and varunits must also be provided, if minsuspect, maxsuspect, minfail, and/or maxfail are also input, they will override thresholds read in from the file); see [gross_range_sensor_limits_*.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files)  
+* 'varname': string with name of variable as shown in either the dbd group or the excel thresholds file  
+* 'varunits': string indicating the sensor units used in var  
+* 'spectype': string indicating type of manufacturer spec to use in place of 'zero_range' (accuracy or resolution; default: resolution)
 
 More coming soon.
