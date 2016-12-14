@@ -26,11 +26,11 @@ QARTOD defines 5 possible flag options:
 For all tests except the monotonic pressure test, the data to be tested will need to be pulled out of a dbdgroup before being used as input to the test function. This can be done using the toArray function from the SPT toolbox. toArray will output an NxV matrix, where N is the number of data points and V is the number of variables desired, plus 2. The first column will always be timestamp, the second will be depth, and columns 3-N will be the variables you input, in the order you list them.
 
 For example, to create a 1-D array of temperature data (drv_sea_water_temperature) from the entire deployment so far to be used as test input:  
-`data=toArray(dgroup,'sensors','drv_sea_water_temperature');
+`data=toArray(dgroup,'sensors','drv_sea_water_temperature');  
 temperature_data=data(:,3);`  
 
 or to create a 1-D array of temperature data from only segment 25 of the deployment:  
-`data=toArray(dgroup.dbds(25),'sensors','drv_sea_water_temperature');
+`data=toArray(dgroup.dbds(25),'sensors','drv_sea_water_temperature');  
 temperature_data=data(:,3);`
 
 The function for each test will output a flag variable the same size as the input variable as well as a structured array containing any thresholds for that test. To add the flag back into the dbdgroup, use addSensor from the SPT toolbox. For example, if you run the climatological test on temperature for the entire deployment and want to add the flag under the name 'drv_sea_water_temperature_climatological_flag':  
