@@ -83,7 +83,7 @@ _Options:_
 
 Data is input to this function as a 1-D array. There are no default thresholds in the function, so either the 'file' argument (along with 'varname' and 'varunits'), or one or more of 'minsuspect', 'maxsuspect', 'minfail', or 'maxfail' must be provided, or all points with data are assumed to pass.
 
-`[temp_gr_flag,temp_gr_thresholds]=gross_range_flag(temperature_data,'minfail',-5,'maxfail',40);`
+`[temp_gr_flag,temp_gr_thresholds]=gross_range_test(temperature_data,'minfail',-5,'maxfail',40);`
 
 would not flag any data points as suspect, but any measurements below -5 or above 40 would be given a fail flag. temp_gr_flag will match temperature_data in size, and temp_gr_thresholds will be a structured array with two fields: suspect and fail. For this example, temp_gr_thresholds.suspect=[NaN NaN] and temp_gr_thresholds.fail=[-5 40].
 
@@ -99,6 +99,12 @@ _Options:_
 * 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
 * 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)
 
+Data is input to this function as a single dbd instance (not a dbd group), and uses the default pressure sensor for the dbd.
+
+`[pres_flag,pres_thresholds]=monotonic_pressure_test(dgroup.dbds(25),'threshold',.5);`
+
+would flag any data points in the 25th dbd instance of dgroup as suspect if that data point (compared to the previous) increases in pressure by more than 0.5 on an up profile, or decreases in pressure by more than 0.5 on a down profile. For any profiles where the difference in pressure between successive data points is not at least 80% positive or 80% negative, all data points in that profile are flagged suspect. pres_flag will be a 1-D array with length matching the number of data points in the dbd instance, and pres_thresholds will be a structured array with one field: suspect. For this example, pres_thresholds.suspect=.5.
+
 **Test 6: Climatology Test (Strongly Recommended)**
 
 This tests flags data points outside a given range that is reasonable for the glider's location and time of year. Because there is high environmental variability regionally, seasonally, and interannually, no fail flag (4) is defined for this test, and no data point should be flagged as not evaluated (2). Depth-varying thresholds are not currently enabled, but are intended to be added in future versions. Some groups refer to this as a local range test.
@@ -110,6 +116,12 @@ _Options:_
 * 'maxsuspect': single-element max threshold, anything above is flagged suspect  
 * 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
 * 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)
+
+Data is input to this function as a 1-D array. There are no default thresholds in the function, so 'minsuspect' and/or 'maxsuspect' must be provided, or all points with data are assumed to pass. Climatological thresholds formatted as in [climatological_sensor_limits.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files) can be [read in](https://github.com/lnazzaro/glider-qc/wiki/Reading-in-Existing-Thresholds) using getVariableQCLimits.m.
+
+`[temp_climate_flag,temp_climate_thresholds]=climatological_test(temperature_data,'minsuspect',5);`
+
+would flag any data points as suspect if they fall below 5; since no maximum threshold is provided in addition, all measurements greater than or equal to 5 will pass. temp_climate_flag will match temperature_data in size, and temp_climate_thresholds will be a structured array with one field: suspect. For this example, temp_climate_thresholds.suspect=[5 NaN].
 
 **Test 7: Spike Test (Strongly Recommended)**
 
@@ -127,6 +139,12 @@ _Options:_
 * 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
 * 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)
 
+Data is input to this function as a 1-D array. There are no default thresholds in the function, so 'spike_suspect' and/or 'spike_fail' must be provided, or all points with data are assumed to pass. Thresholds formatted as in [climatological_sensor_limits.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files) can be [read in](https://github.com/lnazzaro/glider-qc/wiki/Reading-in-Existing-Thresholds) using getVariableQCLimits.m.
+
+`[temp_spike_flag,temp_spike_thresholds]=spike_test(temperature_data,'spike_suspect',.1,'spike_fail',.2,'time',time_data);`
+
+would flag any data points as suspect if they are greater than BOTH the point immediately previous and the point immediately following by at least .1 degree per second, or less than both by the same amount; if a data point is greater than or less than both surrounding points by .2 degrees per second, it would be given a fail flag. By default, because there is a time input, any time gap longer than 5 minutes is assumed to, in effect, start a new time series and points on either end of the time gap are no longer considered "neighboring;" so the first and last data point in temperature_data, as well as any point just before or just after a time gap over 5 minutes, will be assigned a "not evaluated" flag. temp_spike_flag will match temperature_data in size, and temp_spike_thresholds will be a structured array with three fields: suspect, fail, and threshold_timestep. For this example, temp_spike_thresholds.suspect=0.1, temp_spike_thresholds.fail=0.2, and temp_spike_thresholds.threshold_timestep='1 second'.
+
 **Test 8: Rate of Change Test (Strongly Recommended)**
 
 This test flags any data points that change too quickly in time compared to either the previous or the following data point. Because some regions can have very strong thermoclines where the rate of change in the data can be very high as the glider passes through, no fail flag (4) is defined for this test. Some groups refer to this as a gradient test.
@@ -141,6 +159,13 @@ _Options:_
 * 'threshold_rate': rate of change units for the threshold (default: persecond, or pertimestep if no time input) options: persecond, pertimestep, perminute, perhour
 * 'originalflag': vector the same size as var including flags already in place; new flags will only be added where this is 2 or 9 (unless 'originalflag_replace' is changed from default)  
 * 'originalflag_replace': vector including flag values in originalflag to replace (default is 2 and 9; 1, 3, and 4 will not be changed)
+
+Data is input to this function as a 1-D array. There are no default thresholds in the function, so 'rate_suspect' must be provided, or all points with data are assumed to pass. Thresholds formatted as in [climatological_sensor_limits.xlsx](https://github.com/lnazzaro/glider-qc/tree/master/limit_files) can be [read in](https://github.com/lnazzaro/glider-qc/wiki/Reading-in-Existing-Thresholds) using getVariableQCLimits.m.
+
+`[temp_roc_flag,temp_roc_thresholds]=rate_of_change_test(temperature_data,'rate_suspect',1);`
+
+would flag any data points as suspect if they differ from the immediately previous and/or the immediately following measurement by at least 1 degree (disregarding time, since it is not included as an additional argument in this example). temp_roc_flag will match temperature_data in size, and temp_roc_thresholds will be a structured array with two fields: suspect, and threshold_timestep. For this example, temp_roc_thresholds.suspect=1 and temp_roc_thresholds.threshold_timestep='sensor resolution'.
+
 
 **Test 9: Flat Line Test (Strongly Recommended)**
 
@@ -160,4 +185,8 @@ _Options:_
 * 'varunits': string indicating the sensor units used in var  
 * 'spectype': string indicating type of manufacturer spec to use in place of 'zero_range' (accuracy or resolution; default: resolution)
 
-More coming soon.
+Data is input to this function as a 1-D array. This test does include default thresholds, so any arguments in addition to the data itself are optional. By default, if 3-4 points in a row are within eps of each other, the 3rd (and 4th, if applicable) measurements in that series are flagged as suspect, and if 5 or more points are within eps, the 5th point on is flagged as failing, until a measurement is obtained outside the eps range. Those counts can be changed (using 'suspect_count' and 'fail_count'), and it is recommended to change 'zero_range' from eps to the resolution or accuracy of the sensor.
+
+`[temp_fl_flag,temp_fl_thresholds]=flat_line_test(temperature_data,'zero_range',.001,'fail_count',10);`
+
+would flag any successive data points (except the first two in a series) within .001 of each other at least three times in a row as suspect, and any that have been within .001 of each other at least 10 times in a row would be given a fail flag. The first 9 measurements (or 1 less than fail_count) would be given a "not evaluated" flag because of the lack of a long enough time series. temp_fl_flag will match temperature_data in size, and temp_fl_thresholds will be a structured array with three fields: flat_line_range, fail_count, and suspect_count. For this example, temp_fl_thresholds.flat_line_range=.001, temp_fl_thresholds.fail_count=10, and temp_fl_thresholds.suspect_count=3.
