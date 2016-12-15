@@ -81,6 +81,12 @@ _Options:_
 * 'varname': string with name of variable as shown in either the dbd group or the excel thresholds file  
 * 'varunits': string indicating the sensor units used in var
 
+Data is input to this function as a 1-D array. There are no default thresholds in the function, so either the 'file' argument (along with 'varname' and 'varunits'), or one or more of 'minsuspect', 'maxsuspect', 'minfail', or 'maxfail' must be provided, or all points with data are assumed to pass.
+
+[temp_gr_flag,temp_gr_thresholds]=gross_range_flag(temperature_data,'minfail',-5,'maxfail',40);
+
+would not flag any data points as suspect, but any measurements below -5 or above 40 would be given a fail flag. temp_gr_flag will match temperature_data in size, and temp_gr_thresholds will be a structured array with two fields: suspect and fail. For this example, temp_gr_thresholds.suspect=[NaN NaN] and temp_gr_thresholds.fail=[-5 40].
+
 **Test 5: Pressure Test (Required)**
 
 This test identifies profiles (as defined by the SPT toolbox, making this is the only test that requires dbd input rather than a 1-D array) with pressure values that do not either continuously increase or continuously decrease. Because can often move slightly opposite the overall profile direction due to turbulence, etc., no fail flag (4) is defined for this test. It is possible to get a not evaluated flag (2), for example where the glider is hovering at the surface and no profile is actually defined. The way this code is currently implemented, the test will flag a data point as suspect (3) if it goes the opposite direction from the overall profile compared to the previous data point, or it will flag the entire profile as suspect if less than 80% of the data points are moving in the same vertical direction.
