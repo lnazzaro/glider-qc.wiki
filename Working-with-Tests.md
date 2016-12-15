@@ -125,7 +125,7 @@ would flag any data points as suspect if they fall below 5; since no maximum thr
 
 **Test 7: Spike Test (Strongly Recommended)**
 
-This test flags any data spikes over time, where a spike is defined as a deviation greater than some threshold compared to the previous point and the next point in time. As long as a threshold is defined for both quality levels, both fail flags (4) and suspect flags (3) are valid for this test. Because this test requires data point both immediately previous and immediately following the data point being tested, a data point can be flagged as not evaluated (2) if it is either the first or last measurement in the time-series, or if it is on either end of a long time gap.
+This test flags any data spikes over time, where a spike is defined as a deviation greater than some threshold compared to the previous point and the next point in time. As long as a threshold is defined for both quality levels, both fail flags (4) and suspect flags (3) are valid for this test. Because this test requires data point both immediately previous and immediately following the data point being tested, a data point can be flagged as not evaluated (2) if it is either the first or last measurement in the time-series, or if it is on either end of a long time gap. Depth-varying thresholds are not currently enabled, but are intended to be added in future versions.
 
 [data_flag,thresholds]=spike_test(data[,]);
 
@@ -147,7 +147,7 @@ would flag any data points as suspect if they are greater than BOTH the point im
 
 **Test 8: Rate of Change Test (Strongly Recommended)**
 
-This test flags any data points that change too quickly in time compared to either the previous or the following data point. Because some regions can have very strong thermoclines where the rate of change in the data can be very high as the glider passes through, no fail flag (4) is defined for this test. Some groups refer to this as a gradient test.
+This test flags any data points that change too quickly in time compared to either the previous or the following data point. Because some regions can have very strong thermoclines where the rate of change in the data can be very high as the glider passes through, no fail flag (4) is defined for this test. Depth-varying thresholds are not currently enabled, but are intended to be added in future versions. Some groups refer to this as a gradient test.
 
 [data_flag,thresholds]=rate_of_change_test(data[,]);
 
