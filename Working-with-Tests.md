@@ -83,7 +83,7 @@ _Options:_
 
 Data is input to this function as a 1-D array. There are no default thresholds in the function, so either the 'file' argument (along with 'varname' and 'varunits'), or one or more of 'minsuspect', 'maxsuspect', 'minfail', or 'maxfail' must be provided, or all points with data are assumed to pass.
 
-[temp_gr_flag,temp_gr_thresholds]=gross_range_flag(temperature_data,'minfail',-5,'maxfail',40);
+`[temp_gr_flag,temp_gr_thresholds]=gross_range_flag(temperature_data,'minfail',-5,'maxfail',40);`
 
 would not flag any data points as suspect, but any measurements below -5 or above 40 would be given a fail flag. temp_gr_flag will match temperature_data in size, and temp_gr_thresholds will be a structured array with two fields: suspect and fail. For this example, temp_gr_thresholds.suspect=[NaN NaN] and temp_gr_thresholds.fail=[-5 40].
 
